@@ -21,6 +21,23 @@ jobs:
           java-version: '25'
           check-latest: false
           cache: 'maven'
-      - name: Build with Maven
-        run: 'mvn package'
+      - name: Build and test with Maven
+        run: 'mvn -B verify'
+        shell: bash
+      - name: Analyze with SonarQube
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_KEY }}
+        run: |
+          if [ -z "$SONAR_HOST_URL" ]; then
+            echo "::error::Set SONAR_HOST_URL as a GitHub Actions variable."
+            exit 1
+          fi
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::error::Set SONAR_KEY as a GitHub Actions secret."
+            exit 1
+          fi
+          mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar \
+            -Dsonar.qualitygate.wait=true
         shell: bash
