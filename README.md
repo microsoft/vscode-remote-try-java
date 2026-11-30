@@ -42,9 +42,11 @@ Follow these steps to open this sample in a container using the VS Code Dev Cont
 
 ### Toolchain
 
-This sample uses Java 25 on Debian 13 (Trixie), Maven 3.10.0, and JUnit Jupiter 6.1.3.
-Run `mvn verify` to compile and test the project, then `java -cp target/classes com.mycompany.app.App` to run it.
+This sample uses Java 25 on Debian 13 (Trixie), Maven 3.10.0, and Spring Boot.
+Run `mvn verify` to compile and test the project, then `mvn spring-boot:run` to start the web app.
 The Maven compiler, editor settings, and CI all target Java 25.
+
+The app responds with `hello world` at `http://localhost:8080/hello`. Actuator health and metrics are available at `/actuator/health` and `/actuator/metrics`.
 
 Once you have this sample opened, you'll be able to work with it like you would locally.
 
