@@ -332,3 +332,11 @@ ASALocalRun/
 *.DS_Store
 
 target
+
+# Local VS Code and Eclipse settings
+/.classpath
+/.project
+/.settings/org.eclipse.core.resources.prefs
+/.settings/org.eclipse.jdt.core.prefs
+/.vscode/settings.json
+/.devcontainer/devcontainer-lock.json
