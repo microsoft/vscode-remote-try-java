@@ -11,7 +11,11 @@
 			"installMaven": "true",
 			"mavenVersion": "3.10.0",
 			"installGradle": "false"
-		}
+		},
+		"ghcr.io/devcontainers/features/docker-in-docker:4": {
+      		"version": "latest",
+      		"moby": false
+     	}
 	},
 
 	// Configure tool-specific properties.
@@ -20,8 +24,29 @@
 		"vscode": {
 			"settings": {},
 			"extensions": [
-				"streetsidesoftware.code-spell-checker"
-			]
+				"streetsidesoftware.code-spell-checker",
+				 "vscjava.vscode-java-pack"
+			],
+			"mcp": {
+				"servers": {
+					"context7": {
+						"type": "http",
+						"url": "https://mcp.context7.com/mcp"
+					},
+					"docker": {
+						"type": "stdio",
+						"command": "uvx",
+						"args": [
+							"--python",
+							"3.14",
+							"docker-mcp-server"
+						],
+						"env": {
+							"DOCKER_HOST": "unix:///var/run/docker.sock"
+						}
+					}
+				}
+			}
 		}
 	}
 
