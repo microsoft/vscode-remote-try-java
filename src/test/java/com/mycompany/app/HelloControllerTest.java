@@ -57,4 +57,15 @@ class HelloControllerTest {
                 .andExpect(jsonPath("$.history[0].reasons[0]").value("Rain (weather code 61)"))
                 .andExpect(jsonPath("$.history[1].level").value("red"));
     }
+
+    @Test
+    void reportsProviderFailureAsBadGateway() throws Exception {
+        when(weatherService.getSplitWeather())
+                .thenThrow(new WeatherProviderException("Weather provider request failed"));
+
+        mockMvc.perform(get("/weather"))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.status").value(502))
+                .andExpect(jsonPath("$.detail").value("Weather data is temporarily unavailable"));
+    }
 }
