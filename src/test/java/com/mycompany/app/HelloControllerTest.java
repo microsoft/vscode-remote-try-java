@@ -34,12 +34,27 @@ class HelloControllerTest {
     @Test
     void weatherReturnsSplitForecast() throws Exception {
         when(weatherService.getSplitWeather()).thenReturn(objectMapper.readTree("""
-                {"current":{"temperature_2m":24.5,"relative_humidity_2m":61}}
+                {
+                  "current":{"temperature_2m":24.5,"relative_humidity_2m":61},
+                  "weatherStatus":{"date":"2026-12-10","level":"green","reasons":[]},
+                  "history":[
+                    {"date":"2026-12-08","level":"yellow","reasons":["Rain (weather code 61)"]},
+                    {"date":"2026-12-09","level":"red","reasons":["Thunderstorm (weather code 95)"]}
+                  ]
+                }
                 """));
 
         mockMvc.perform(get("/weather"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.current.temperature_2m").value(24.5))
-                .andExpect(jsonPath("$.current.relative_humidity_2m").value(61));
+                .andExpect(jsonPath("$.current.relative_humidity_2m").value(61))
+                .andExpect(jsonPath("$.weatherStatus.level").value("green"))
+                .andExpect(jsonPath("$.weatherStatus.date").value("2026-12-10"))
+                .andExpect(jsonPath("$.weatherStatus.reasons").isEmpty())
+                .andExpect(jsonPath("$.history").isArray())
+                .andExpect(jsonPath("$.history.length()").value(2))
+                .andExpect(jsonPath("$.history[0].level").value("yellow"))
+                .andExpect(jsonPath("$.history[0].reasons[0]").value("Rain (weather code 61)"))
+                .andExpect(jsonPath("$.history[1].level").value("red"));
     }
 }
