@@ -48,6 +48,29 @@ The Maven compiler, editor settings, and CI all target Java 25.
 
 The app responds with `hello world` at `http://localhost:8080/hello`. Actuator health and metrics are available at `/actuator/health` and `/actuator/metrics`.
 
+### Build and publish a container image
+
+Build the application image locally with Docker running:
+
+```sh
+mvn -Pcontainer package
+```
+
+The image is tagged `my-app:1.0-SNAPSHOT`. Run it locally with `docker run --rm -p 8080:8080 my-app:1.0-SNAPSHOT`. To publish it to Docker Hub, create a **public** Docker Hub repository named `my-app`, then run:
+
+```sh
+export DOCKERHUB_USERNAME=your-username
+export DOCKERHUB_TOKEN=your-access-token
+mvn -Pcontainer package \
+  -Dspring-boot.build-image.imageName="docker.io/${DOCKERHUB_USERNAME}/my-app:v1" \
+  -Dspring-boot.build-image.publish=true \
+  -Ddocker.publishRegistry.url=https://index.docker.io/v1/ \
+  -Ddocker.publishRegistry.username="$DOCKERHUB_USERNAME" \
+  -Ddocker.publishRegistry.password="$DOCKERHUB_TOKEN"
+```
+
+The same Maven profile is used by the manually triggered **Publish container image** workflow. Add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as repository secrets, and make sure the matching `my-app` Docker Hub repository is public. In GitHub, select **Actions → Publish container image → Run workflow** and provide the image tag.
+
 Once you have this sample opened, you'll be able to work with it like you would locally.
 
 Some things to try:

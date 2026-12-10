@@ -13,8 +13,12 @@
 			"installGradle": "false"
 		},
 		"ghcr.io/devcontainers/features/docker-in-docker:4": {
-      		"version": "latest",
-      		"moby": false
+			"version": "latest",
+			"moby": false
+		},
+		"ghcr.io/devcontainers-extra/features/uv:1": {},
+		"ghcr.io/devcontainers/features/node:1": {
+      		"version": "22"
      	}
 	},
 

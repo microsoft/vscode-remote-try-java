@@ -1,0 +1,47 @@
+name: Publish container image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Docker Hub image tag
+        required: true
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Java
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          check-latest: false
+          cache: maven
+      - name: Build and publish image
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "::error::Set the DOCKERHUB_USERNAME and DOCKERHUB_TOKEN repository secrets."
+            exit 1
+          fi
+          if [[ ! "$IMAGE_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+            echo "::error::The image tag contains invalid characters."
+            exit 1
+          fi
+          mvn -B -Pcontainer package \
+            -Dspring-boot.build-image.imageName="docker.io/${DOCKERHUB_USERNAME}/my-app:${IMAGE_TAG}" \
+            -Dspring-boot.build-image.publish=true \
+            -Ddocker.publishRegistry.url=https://index.docker.io/v1/ \
+            -Ddocker.publishRegistry.username="$DOCKERHUB_USERNAME" \
+            -Ddocker.publishRegistry.password="$DOCKERHUB_TOKEN"
+        shell: bash
