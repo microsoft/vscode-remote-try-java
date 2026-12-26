@@ -29,3 +29,26 @@ jobs:
       - name: Build with Maven
         run: 'mvn package'
         shell: bash
+
+  dev-container:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and validate Dev Container
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          runCmd: |
+            set -euo pipefail
+            java -version
+            mvn --version
+            sha256sum "$JAVA_HOME/lib/security/cacerts"
+            if keytool -list -cacerts -storepass changeit 2>/dev/null | grep -qi emsign; then
+              echo "emSign root remains trusted" >&2
+              exit 1
+            fi
+            mvn -B -ntp clean verify
+            test "$(java -cp target/classes com.mycompany.app.App)" = "Hello Remote World!"
