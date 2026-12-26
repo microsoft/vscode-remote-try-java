@@ -46,8 +46,9 @@ jobs:
             java -version
             mvn --version
             sha256sum "$JAVA_HOME/lib/security/cacerts"
-            if keytool -list -cacerts -storepass changeit 2>/dev/null | grep -qi emsign; then
-              echo "emSign root remains trusted" >&2
+            cacerts_listing="$(keytool -list -cacerts -storepass changeit)"
+            if grep -Eqi 'emsign|comodoaaaca' <<< "$cacerts_listing"; then
+              echo "A distrusted eMudhra or AAA Certificate Services root remains trusted" >&2
               exit 1
             fi
             mvn -B -ntp clean verify
